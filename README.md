@@ -1,6 +1,6 @@
 # 🚀 TaskFlow AI
 
-### An Autonomous AI Agent That Turns Messy Tasks Into Completed Workflows
+### An Autonomous AI Agent That Turns Messy Tasks Into Actionable Workflows
 
 TaskFlow AI is an AI-powered task management assistant that goes beyond simply storing a list of tasks.
 
@@ -10,9 +10,9 @@ Instead of only asking:
 
 TaskFlow AI asks:
 
-> **"What should I do next, and how can an AI agent move it forward?"**
+> **"What should I work on next, and how can an AI agent move it forward?"**
 
-The agent understands tasks, evaluates priorities, selects the highest-impact task, plans the next action, executes available tools, updates task progress, and persists task state in Google Cloud Firestore.
+The agent understands tasks, evaluates priorities, selects the highest-impact task, plans the next action, executes available tools, updates task progress, and persists task state in **Google Cloud Firestore**.
 
 ---
 
@@ -29,7 +29,7 @@ TaskFlow AI helps users move from:
 - 📌 **Selects the highest-impact task**
 - 🧭 **Plans the next action**
 - ⚙️ **Executes actions through available tools**
-- 🔄 **Updates task progress**
+- 🔄 **Updates task progress and state**
 - ☁️ **Persists task state in Google Cloud Firestore**
 - 🤖 **Uses an agentic workflow instead of simple CRUD operations**
 - 📊 **Provides a dashboard for tasks and progress**
@@ -46,13 +46,21 @@ But having a task list does not always answer the more important question:
 
 > **"What should I work on next?"**
 
-Users still need to decide what matters most, what action to take, and how to move the work forward.
+Users still need to decide:
+
+- What matters most?
+- Which task should be started first?
+- What action should be taken next?
+- How should progress be tracked?
+- How can the current state be remembered?
+
+This creates friction between **having tasks** and **actually moving work forward**.
 
 ---
 
 ## 🎯 The Solution
 
-TaskFlow AI uses an autonomous AI agent to help make that decision.
+TaskFlow AI uses an autonomous AI agent to help make these decisions.
 
 It combines:
 
@@ -64,7 +72,30 @@ This turns a traditional task list into an **intelligent workflow assistant**.
 
 ---
 
-## 🤖 How the Agent Works
+## 🤖 Why TaskFlow Is Agentic
+
+TaskFlow AI is not simply a chatbot layered on top of a task database.
+
+The agent can:
+
+1. Understand the user's request
+2. Inspect the current task state
+3. Evaluate task priority and urgency
+4. Select the highest-impact task
+5. Decide which available tool to use
+6. Execute the selected action
+7. Update the task state
+8. Persist the updated state in Firestore
+
+This creates an agentic action loop:
+
+**User Request → Reason → Decide → Act → Update → Remember**
+
+The goal is to move beyond simply telling the user what to do and instead allow the agent to **take actions through its available tools and maintain task state over time**.
+
+---
+
+## 🔄 How the Agent Works
 
 TaskFlow AI follows an agentic workflow:
 
@@ -75,17 +106,17 @@ TaskFlow AI follows an agentic workflow:
            ↓
 ┌─────────────────────┐
 │   🧠 Understand     │
-│      the Task       │
+│      the Request    │
 └──────────┬──────────┘
            ↓
 ┌─────────────────────┐
-│   📋 Evaluate       │
-│      Tasks          │
+│   📋 Inspect        │
+│      Task State     │
 └──────────┬──────────┘
            ↓
 ┌─────────────────────┐
-│   🎯 Prioritize     │
-│ Highest-Impact Task │
+│   🎯 Evaluate &     │
+│      Prioritize     │
 └──────────┬──────────┘
            ↓
 ┌─────────────────────┐
@@ -95,7 +126,7 @@ TaskFlow AI follows an agentic workflow:
            ↓
 ┌─────────────────────┐
 │   ⚙️ Execute Using  │
-│       Tools         │
+│       Agent Tools   │
 └──────────┬──────────┘
            ↓
 ┌─────────────────────┐
@@ -107,6 +138,10 @@ TaskFlow AI follows an agentic workflow:
 │ ☁️ Persist in       │
 │     Firestore       │
 └─────────────────────┘
+
+The agent therefore moves from:
+
+Understand → Prioritize → Plan → Execute → Update → Remember
 
 🏗️ Architecture
 
@@ -132,23 +167,37 @@ TaskFlow AI follows an agentic workflow:
                         │     │
               ┌─────────┘     └─────────┐
               ▼                         ▼
-      ┌───────────────┐         ┌───────────────┐
-      │ Google Gemini │         │ Agent Tools   │
-      │ AI Reasoning  │         │  & Actions    │
-      └───────────────┘         └───────────────┘
-                        │
-                        ▼
-                ┌────────────────────┐
-                │ Google Cloud        │
-                │    Firestore        │
-                │  Persistent State   │
-                └──────────┬─────────┘
-                           │
-                           ▼
-                ┌────────────────────┐
-                │   Google Cloud     │
-                │       Run          │
-                └────────────────────┘
+      ┌───────────────┐         ┌────────────────┐
+      │ Google Gemini │         │  Agent Tools   │
+      │ AI Reasoning  │         │  & Actions     │
+      └───────────────┘         └───────┬────────┘
+                                        │
+                                        ▼
+                                ┌────────────────┐
+                                │ Google Cloud   │
+                                │   Firestore    │
+                                │ Persistent State│
+                                └────────────────┘
+
+Architecture Flow
+User
+ ↓
+React + TypeScript
+ ↓
+FastAPI Backend
+ ↓
+Google ADK Agent
+ ├── Gemini reasoning
+ └── Agent Tools
+       ├── create_task
+       ├── list_tasks
+       ├── start_task
+       ├── start_next_task
+       ├── complete_task
+       └── get_weather
+              ↓
+       Google Cloud Firestore
+
 
 🛠️ Technology Stack
 
@@ -164,7 +213,6 @@ TaskFlow AI follows an agentic workflow:
 | 🔥 **Google Cloud Firestore** | Persistent task state and progress  |
 | ☁️ **Google Cloud Run**       | Cloud deployment                    |
 | 🐳 **Docker**                 | Containerization                    |
-
 
 
 ☁️ Google Cloud Integration
@@ -196,19 +244,55 @@ Google ADK is used for the agentic workflow and orchestration of the AI agent an
    ↓
 🧠 Gemini Reasoning
    ↓
+📋 Inspect Current Tasks
+   ↓
 🎯 Prioritize Task
    ↓
 🧭 Plan Next Action
    ↓
-⚙️ Execute Action
+⚙️ Execute Available Tool
    ↓
 🔄 Update Task Status
    ↓
 ☁️ Persist State in Firestore
+   ↓
+📊 Updated TaskFlow Dashboard
 
 The agent therefore moves from:
 
 Understand → Prioritize → Plan → Execute → Update → Remember
+
+🧰 Agent Tools
+
+TaskFlow AI provides tools that allow the agent to interact with the task system.
+
+list_tasks()
+
+Retrieves the available tasks and their current state.
+
+create_task()
+
+Creates a new task based on the user's request.
+
+start_task(task_id)
+
+Starts a specific task and updates its state.
+
+start_next_task()
+
+Automatically selects and starts the next highest-priority task.
+
+complete_task(task_id)
+
+Marks a task as completed and updates its state.
+
+get_weather(location)
+
+Retrieves current weather information through the external weather API.
+
+These tools allow the agent to move from:
+
+Reasoning → Decision → Tool Execution → State Update
 
 📁 Project Structure
 taskflow-ai-agent/
@@ -237,8 +321,10 @@ taskflow-ai-agent/
 ├── ⚡ vite.config.ts
 ├── 📘 tsconfig.json
 └── 📖 README.md
-
 🔐 Security
+
+TaskFlow AI follows basic security practices for application configuration and credentials.
+
 🔑 API keys and sensitive configuration are provided through environment variables.
 🚫 Secrets are not stored in the repository.
 🔥 Firestore security rules are included in the project.
@@ -255,11 +341,9 @@ Python
 Google Cloud project
 Gemini credentials
 Firebase / Firestore configuration
-
 1️⃣ Clone the Repository
 git clone https://github.com/priyanagamani12-dev/taskflow-ai-agent.git
 cd taskflow-ai-agent
-
 2️⃣ Configure Environment Variables
 
 Use the provided:
@@ -289,13 +373,21 @@ Imagine a user has several tasks:
 📌 Complete an important project submission
 📌 Review documentation
 
-Instead of simply displaying the list, TaskFlow AI evaluates the tasks and identifies the task with the highest impact.
+Instead of simply displaying the list, TaskFlow AI evaluates the available tasks and identifies the task with the highest impact.
 
-The agent then:
+The agent can then:
 
-🎯 Selects the priority → 🧭 Plans the next action → ⚙️ Executes available actions → 🔄 Updates progress → ☁️ Saves the state
+🎯 Select the priority
+        ↓
+🧭 Plan the next action
+        ↓
+⚙️ Execute an available tool
+        ↓
+🔄 Update task progress
+        ↓
+☁️ Save the state
 
-This demonstrates how TaskFlow AI moves beyond a traditional task manager toward an agentic workflow.
+This demonstrates how TaskFlow AI moves beyond a traditional task manager toward an agentic workflow assistant.
 
 🌟 Why TaskFlow AI?
 
@@ -305,22 +397,47 @@ Traditional task managers mainly answer:
 
 TaskFlow AI focuses on a more proactive question:
 
-"What should I do next?"
+"What should I work on next?"
 
-By combining AI reasoning, agentic execution, and persistent cloud state, TaskFlow AI turns a simple task list into an intelligent workflow assistant.
+By combining:
 
-🏆 Built For
-All Things Agentic Hackathon
+🧠 AI reasoning
+🤖 Agentic decision-making
+⚙️ Tool execution
+🔄 Task state management
+☁️ Persistent cloud storage
 
-TaskFlow AI was built to demonstrate how an autonomous AI agent can:
+TaskFlow AI turns a simple task list into an intelligent workflow assistant.
 
-Understand tasks → Prioritize work → Plan actions → Execute tools → Update progress → Remember state
+🏆 Built for the All Things Agentic Hackathon
 
-Built using Google Gemini, Google ADK, Python, FastAPI, React, and Google Cloud technologies.
+TaskFlow AI was built for the All Things Agentic Hackathon to demonstrate how an AI agent can move beyond simple conversational responses and interact with tools and persistent application state.
+
+The project demonstrates:
+
+Understand
+    ↓
+Prioritize
+    ↓
+Plan
+    ↓
+Execute
+    ↓
+Update
+    ↓
+Remember
+Google Technologies Used
+🧠 Google Gemini
+🤖 Google ADK
+🔥 Google Cloud Firestore
+☁️ Google Cloud Run
+
+Built with:
+
+Google Gemini + Google ADK + Python + FastAPI + React + Google Cloud
 
 👩‍💻 Author
 
 Priyanka Maddela
 
 Built for the All Things Agentic Hackathon.
-                
