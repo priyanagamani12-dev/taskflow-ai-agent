@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "Represents a task in TaskFlow AI",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the task"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the task"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "The priority level of the task"
+        },
+        "due_date": {
+          "type": "string",
+          "description": "The due date string for the task"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "in_progress", "completed"],
+          "description": "The current execution status of the task"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "The creation timestamp in ISO format"
+        }
+      },
+      "required": ["id", "title", "priority", "status"]
+    }
+  },
+  "firestore": {
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Stores TaskFlow AI tasks"
+    }
+  }
+}
